@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Screening Report | EduDoc</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="EduDoc home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span>EduDoc</span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a class="nav-link" href="/">New screening</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="report-shell">
+        <section class="report-heading" aria-labelledby="report-title">
+            <p class="eyebrow">AI-Based Academic Document Screening System</p>
+            <h1 id="report-title">Screening report</h1>
+            <p>Review the screening output and any notes provided for this marksheet.</p>
+        </section>
+
+        <article class="report-panel">
+            <header class="report-file">
+                <span class="file-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div class="report-file-info">
+                    <span class="file-label">Uploaded document</span>
+                    <p class="result-filename">{{ filename }}</p>
+                </div>
+            </header>
+
+            <section class="outcome-section" aria-labelledby="outcome-label">
+                <p class="outcome-label" id="outcome-label">Screening outcome</p>
+                <p class="outcome-value">{{ screening_result }}</p>
+            </section>
+
+            <section class="warnings-section" aria-labelledby="warnings-title">
+                <h2 id="warnings-title">Warnings and notes</h2>
+                {% if warnings %}
+                    <ul class="warning-list">
+                        {% for warning in warnings %}
+                            <li>{{ warning }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="no-warnings">No warnings were provided.</p>
+                {% endif %}
+            </section>
+
+            <footer class="report-footer">
+                <p class="report-disclaimer">
+                    Automated screening is an initial review aid and does not
+                    independently establish that a document is fraudulent.
+                </p>
+                <a class="primary-button report-action" href="/">Screen another document</a>
+            </footer>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>EduDoc</span>
+            <span>Academic project · Preliminary screening aid</span>
+        </div>
+    </footer>
+</body>
+</html>
