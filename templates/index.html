@@ -64,7 +64,7 @@
                 <span class="file-format-note">JPG · JPEG · PNG</span>
             </div>
 
-            <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data">
+            <form id="upload-form" action="/predict" method="POST" enctype="multipart/form-data">
                 <label class="drop-area" id="drop-area" for="file">
                     <input
                         class="visually-hidden"
@@ -88,7 +88,7 @@
                     <span class="file-types" id="file-guidance">JPG, JPEG or PNG · Clear images work best</span>
                 </label>
 
-                <p class="file-message" id="file-message" role="status" aria-live="polite"></p>
+                <p class="file-message{% if error %} is-error{% endif %}" id="file-message" role="status" aria-live="polite">{{ error or "" }}</p>
 
                 <div class="preview-row" id="preview-row" hidden>
                     <img class="image-preview" id="image-preview" alt="Preview of the selected marksheet">

@@ -2,7 +2,7 @@ import os
 import tempfile
 
 import cv2
-from flask import Flask, jsonify, request
+from flask import Flask, render_template, request
 from werkzeug.utils import secure_filename
 
 
@@ -15,36 +15,38 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_SIZE
 
 @app.route("/", methods=["GET"])
 def home():
-    """Provide a simple status message until the frontend is integrated."""
-    return jsonify(
-        {
-            "message": "AI-Based Fake Document Screening API is running.",
-            "upload_endpoint": "POST /predict",
-        }
-    )
+    """Render the document upload page."""
+    return render_template("index.html")
 
 
 @app.errorhandler(413)
 def request_too_large(_error):
-    """Return a clear response when the request exceeds Flask's size limit."""
-    return jsonify({"error": "The uploaded file must not exceed 5 MB."}), 413
+    """Show a clear frontend message when the request exceeds Flask's size limit."""
+    return render_template(
+        "index.html", error="The uploaded file must not exceed 5 MB."
+    ), 413
 
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    # The frontend should send the image as a multipart field named "file".
     uploaded_file = request.files.get("file")
     if uploaded_file is None or uploaded_file.filename == "":
-        return jsonify({"error": "No file selected."}), 400
+        return render_template("index.html", error="No file selected."), 400
 
     # Sanitize the name before checking its extension or using it for a suffix.
     safe_filename = secure_filename(uploaded_file.filename)
     if not safe_filename or "." not in safe_filename:
-        return jsonify({"error": "Unsupported file extension. Use JPG, JPEG, or PNG."}), 400
+        return render_template(
+            "index.html",
+            error="Unsupported file extension. Use JPG, JPEG, or PNG.",
+        ), 400
 
     extension = safe_filename.rsplit(".", 1)[1].lower()
     if extension not in ALLOWED_EXTENSIONS:
-        return jsonify({"error": "Unsupported file extension. Use JPG, JPEG, or PNG."}), 400
+        return render_template(
+            "index.html",
+            error="Unsupported file extension. Use JPG, JPEG, or PNG.",
+        ), 400
 
     temporary_path = None
     try:
@@ -58,11 +60,15 @@ def predict():
 
         file_size = os.path.getsize(temporary_path)
         if file_size == 0:
-            return jsonify({"error": "The uploaded file is empty."}), 400
+            return render_template(
+                "index.html", error="The uploaded file is empty."
+            ), 400
 
         # Flask enforces the request limit; this also checks the saved file itself.
         if file_size > MAX_UPLOAD_SIZE:
-            return jsonify({"error": "The uploaded file must not exceed 5 MB."}), 413
+            return render_template(
+                "index.html", error="The uploaded file must not exceed 5 MB."
+            ), 413
 
         try:
             image = cv2.imread(temporary_path)
@@ -70,17 +76,21 @@ def predict():
             image = None
 
         if image is None:
-            return jsonify({"error": "The file is not a valid or readable image."}), 400
+            return render_template(
+                "index.html",
+                error="The file is not a valid or readable image.",
+            ), 400
 
-        # This endpoint validates uploads only; it does not make an ML prediction.
-        return jsonify(
-            {
-                "message": (
-                    "Image uploaded and validated successfully. "
-                    "Prediction is not implemented yet."
-                ),
-            }
-        ), 200
+        return render_template(
+            "result.html",
+            filename=safe_filename,
+            screening_result="Image validation succeeded; no AI prediction was made.",
+            warnings=[
+                "OCR is not integrated yet.",
+                "Feature extraction is not integrated yet.",
+                "ML prediction is not integrated yet.",
+            ],
+        )
     finally:
         if temporary_path is not None:
             try:
