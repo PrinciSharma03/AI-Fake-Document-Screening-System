@@ -76,3 +76,22 @@ Blurred copies of one genuine synthetic marksheet:
 - sigma 2.5 (blur 6.4, OCR 89.7): Suspicious, score_reliable True
 - sigma 3 (blur 3.1, OCR 61.2): Inconclusive, score_reliable False
 Finding: the saved test model returns risk_score 100.0 for readable but blurred genuine pages. Training pages were all near blur_score 1940 (std about 26), so such inputs are far outside the training range and the logistic model saturates. Scores are not meaningful on documents unlike the training data. Planned: train on varied scan quality (E3) and add an out-of-range guard to predict.py.
+## E3: scan/photo simulation, plausible edit traces, unseen forgery style (FINAL METHOD)
+Method: reports/e3_methodology.md. Train: 60 groups (60 genuine + 60 forged; styles retype and paste). Unseen test: 40 new groups (40 genuine + 40 forged; style resample, not used in training). Original and forged copy always share a group.
+Features: baseline 5; regional 40; relative 40 (each region compared with a 12 px band of surrounding page).
+
+Grouped 5-fold CV on training groups, default settings, corrected features (reports/e3_results_table.csv):
+| Feature set | Logistic Regression | Random Forest | SVM |
+|---|---|---|---|
+| baseline (5) | 0.483 | 0.450 | 0.508 |
+| regions (40) | 0.567 | 0.533 | 0.533 |
+| relative (40) | 0.592 | 0.642 | 0.717 |
+| baseline + relative (45) | 0.600 | 0.617 | 0.650 |
+
+Tuned model selection (grouped CV on training groups, old features; reports/e3_model_selection.csv): best = relative features + SVM (C=100), CV F1 0.729.
+Single recorded unseen-style test of that model (reports/e3_final_results.csv): accuracy 0.80, precision 0.853, recall 0.725, F1 0.784, confusion matrix [[35 5] [11 29]] on 80 documents (about +-9 points of statistical uncertainty).
+
+Disclosure: after that test run, the feature extraction was corrected (statistics were computed on flattened pixels instead of the spatial image) and features were regenerated. The deployed model (models/screening_model.joblib) is an SVM with default settings trained on the corrected relative features: CV accuracy 0.717, precision 0.861, recall 0.517, F1 0.646. It has no separate held-out test score.
+
+Conclusion: the 5 whole-page features stay at chance; features that compare a region with its surroundings give a real but modest signal.
+Limitations: all data is synthetic; the model relies mainly on a patch-versus-surroundings brightness mismatch that the generator produces, so a forger who matches the paper colour could defeat it; region boxes fit our template only; real-world accuracy is unknown.

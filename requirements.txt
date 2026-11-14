@@ -8,3 +8,4 @@ opencv-python
 
 pytesseract
 pillow
+scikit-learn==1.9.1
