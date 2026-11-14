@@ -10,8 +10,8 @@ from feature_extraction import extract_features      # Member 2's function
 
 # Rules for "Inconclusive". These are starting guesses, to be checked on
 # blurry/rotated test images on Day 5.
-MIN_OCR_CONFIDENCE = 60.0    # below this the text was not read reliably
-MIN_BLUR_SCORE = 100.0       # below this the image is too blurry
+MIN_OCR_CONFIDENCE = 70.0    # below this the text was not read reliably
+MIN_BLUR_SCORE = 5.0       # below this the image is too blurry
 SUSPICIOUS_RISK = 50.0       # risk score at or above this = Suspicious
 
 _bundle = None               # the model is loaded once, not retrained on every upload
@@ -51,13 +51,14 @@ def predict(features: dict) -> dict:
     if problems:
         status, reasons = "Inconclusive", problems
     elif risk >= SUSPICIOUS_RISK:
-        status, reasons = "Suspicious", [f"Model risk score {risk:.0f} is at or above {SUSPICIOUS_RISK:.0f}."]
+        status, reasons = "Suspicious", [f"Model risk score {risk:.1f} is at or above {SUSPICIOUS_RISK:.0f}."]
     else:
-        status, reasons = "Genuine-looking", [f"Model risk score {risk:.0f} is below {SUSPICIOUS_RISK:.0f}."]
+        status, reasons = "Genuine-looking", [f"Model risk score {risk:.1f} is below {SUSPICIOUS_RISK:.0f}."]
 
     return {
         "status": status,
         "risk_score": round(risk, 1),
+        "score_reliable": not problems,
         "reasons": reasons,
         "features": {n: features[n] for n in names},
     }

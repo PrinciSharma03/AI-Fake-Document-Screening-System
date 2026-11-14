@@ -19,7 +19,7 @@ def make_models():
     return {
         "logistic_regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
         "random_forest": RandomForestClassifier(n_estimators=200, random_state=42),
-        "svm": make_pipeline(StandardScaler(), SVC(kernel="rbf", probability=True, random_state=42)),
+        "svm": make_pipeline(StandardScaler(), SVC(kernel="rbf", random_state=42)),
     }
 
 

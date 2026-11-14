@@ -65,3 +65,14 @@ Conclusion: no improvement. All CV scores are at chance (47% to 53%). The hold-o
 - features.csv: 120 rows, 0 missing values
 Result: ALL CHECKS PASSED
 Limit: the audit checks structure only. It cannot show that the synthetic forgeries resemble real ones.
+## Inconclusive rule calibration (src/evaluation/blur_sweep.py)
+One synthetic marksheet blurred with Gaussian sigma 0 to 6, features measured by extract_features:
+sigma 0: blur 1884.9, OCR 95.5 | 1.2: 99.7, 95.6 | 1.5: 48.5, 95.4 | 2: 16.9, 93.5 | 2.5: 6.4, 89.7 | 3: 3.1, 61.2 | 4: 1.1, 60.1 | 6: 0.8, 0.0
+Text stays readable up to sigma 2.5 and breaks at sigma 3. Rule: Inconclusive if blur_score < 5 or ocr_confidence < 70.
+Limitation: calibrated on one synthetic page type. To be re-checked on the real sample marksheets from Member 2. The risk score is flagged unreliable (score_reliable = False) when the status is Inconclusive.
+## Inconclusive rule check (src/prediction/predict.py, thresholds blur_score < 5 or ocr_confidence < 70)
+Blurred copies of one genuine synthetic marksheet:
+- sigma 1.5 (blur 48.5, OCR 95.4): Suspicious, score_reliable True (not Inconclusive: text readable)
+- sigma 2.5 (blur 6.4, OCR 89.7): Suspicious, score_reliable True
+- sigma 3 (blur 3.1, OCR 61.2): Inconclusive, score_reliable False
+Finding: the saved test model returns risk_score 100.0 for readable but blurred genuine pages. Training pages were all near blur_score 1940 (std about 26), so such inputs are far outside the training range and the logistic model saturates. Scores are not meaningful on documents unlike the training data. Planned: train on varied scan quality (E3) and add an out-of-range guard to predict.py.
