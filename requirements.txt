@@ -1,8 +1,12 @@
+
 Flask
 opencv-python
 numpy
 pandas
 joblib
-scikit-learn
+scikit-learn==1.9.1
 Pillow
 pytesseract
+matplotlib
+seaborn
+
