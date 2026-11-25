@@ -84,13 +84,14 @@ def predict():
             ), 400
 
         prediction = predict_image(temporary_path)
+
         return render_template(
             "result.html",
             filename=safe_filename,
             screening_result=prediction["status"],
-            warnings=prediction.get("reasons", []),
-            risk_score=prediction.get("risk_score"),
-        )
+            warnings=prediction["reasons"],
+            risk_score=prediction["risk_score"],
+    )
     finally:
         if temporary_path is not None:
             try:

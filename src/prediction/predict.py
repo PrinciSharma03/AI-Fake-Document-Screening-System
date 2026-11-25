@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-MODEL_PATH = ROOT / "models" / "e3_corrected_model.joblib"
+MODEL_PATH = ROOT / "models" / "screening_model.joblib"
 
 FEATURE_EXTRACTION_PATH = ROOT / "src" / "feature_extraction"
 sys.path.append(str(FEATURE_EXTRACTION_PATH))
@@ -235,3 +235,5 @@ if __name__ == "__main__":
     except Exception as error:
         print("\nPrediction failed:", error)
         sys.exit(1)
+
+
