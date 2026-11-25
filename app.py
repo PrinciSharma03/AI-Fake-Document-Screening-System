@@ -5,6 +5,8 @@ import cv2
 from flask import Flask, render_template, request
 from werkzeug.utils import secure_filename
 
+from src.prediction.predict import predict_image
+
 
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
@@ -81,15 +83,13 @@ def predict():
                 error="The file is not a valid or readable image.",
             ), 400
 
+        prediction = predict_image(temporary_path)
         return render_template(
             "result.html",
             filename=safe_filename,
-            screening_result="Image validation succeeded; no AI prediction was made.",
-            warnings=[
-                "OCR is not integrated yet.",
-                "Feature extraction is not integrated yet.",
-                "ML prediction is not integrated yet.",
-            ],
+            screening_result=prediction["status"],
+            warnings=prediction.get("reasons", []),
+            risk_score=prediction.get("risk_score"),
         )
     finally:
         if temporary_path is not None:
