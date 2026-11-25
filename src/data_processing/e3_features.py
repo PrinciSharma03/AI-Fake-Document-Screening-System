@@ -144,7 +144,7 @@ def calculate_stats(pixels, mask=None):
             raise ValueError(
                 "Mask dimensions must match image dimensions."
             )
-
+ 
     if not mask.any():
         raise ValueError(
             "No pixels selected for statistics."
