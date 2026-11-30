@@ -1,0 +1,22 @@
+E0_baseline_5_features: grouped 5-fold cross-validation, 120 rows, 5 features
+
+logistic_regression
+  accuracy : 0.483
+  precision: 0.481
+  recall   : 0.417
+  f1 score : 0.446
+  confusion matrix [[TN FP] [FN TP]]: [[33, 27], [35, 25]]
+
+random_forest
+  accuracy : 0.467
+  precision: 0.468
+  recall   : 0.483
+  f1 score : 0.475
+  confusion matrix [[TN FP] [FN TP]]: [[27, 33], [31, 29]]
+
+svm
+  accuracy : 0.500
+  precision: 0.500
+  recall   : 0.433
+  f1 score : 0.464
+  confusion matrix [[TN FP] [FN TP]]: [[34, 26], [34, 26]]
