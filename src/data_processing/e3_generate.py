@@ -14,9 +14,11 @@ from PIL import Image, ImageDraw
 # ============================================================
 
 HERE = Path(__file__).resolve().parent
-sys.path.append(str(HERE))
+ROOT = HERE.parents[1]
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-from generate_marksheets import (
+from src.data_processing.generate_marksheets import (
     draw_marksheet,
     random_values,
     field_value,
@@ -27,7 +29,6 @@ from generate_marksheets import (
     INK
 )
 
-ROOT = HERE.parents[1]
 OUT = ROOT / "data" / "raw" / "e3"
 
 N_TRAIN = 60

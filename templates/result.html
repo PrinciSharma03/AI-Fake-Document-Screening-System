@@ -1,84 +1,401 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f6f5f0">
-    <title>Screening Report | EduDoc</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="/" aria-label="EduDoc home">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                        <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-                <span>EduDoc</span>
-            </a>
-            <nav class="site-nav" aria-label="Main navigation">
-                <a class="nav-link" href="/">New screening</a>
-            </nav>
-        </div>
-    </header>
+{% extends "base.html" %}
+{% set active_nav = "dashboard" %}
 
-    <main class="report-shell">
+{% block title %}Screening Report | EduDoc{% endblock %}
+{% block page_label %}Screening Report{% endblock %}
+
+{% block content %}
+    {% set raw_status = screening_result or "Inconclusive" %}
+    {% set status_lower = raw_status|lower %}
+    {% set q = quality if quality is mapping else {} %}
+    {% set has_score = risk_score is not none and risk_score != "" %}
+    {% set score_val = risk_score|float if has_score else 0.0 %}
+    {% set clamped_score = [0.0, [100.0, score_val]|min]|max %}
+    {% set is_reliable = score_reliable if score_reliable is not none else (status_lower != "inconclusive") %}
+    {% set ns = namespace(has_ood=false) %}
+    {% if q.get("ood_triggered") %}
+        {% set ns.has_ood = true %}
+    {% endif %}
+    {% for warning in (warnings or []) %}
+        {% if "outside the supported" in warning|lower or "template distribution" in warning|lower %}
+            {% set ns.has_ood = true %}
+        {% endif %}
+    {% endfor %}
+
+    {% if status_lower == "genuine-looking" %}
+        {% set outcome_class = "outcome-genuine" %}
+        {% set badge_text = "Passed Screening Checks" %}
+        {% set outcome_summary = "No strong signs of manipulation were detected within the supported marksheet template." %}
+    {% elif status_lower == "suspicious" %}
+        {% set outcome_class = "outcome-suspicious" %}
+        {% set badge_text = "Flagged for Review" %}
+        {% set outcome_summary = "Forensic image measurements exceeded the screening threshold. Closer manual verification is recommended." %}
+    {% else %}
+        {% set outcome_class = "outcome-inconclusive" %}
+        {% set badge_text = "Automated Result Unreliable" %}
+        {% if ns.has_ood %}
+            {% set outcome_summary = "This document falls outside the supported template range, so automated screening cannot provide a reliable prediction." %}
+        {% else %}
+            {% set outcome_summary = "Document quality or layout checks did not pass, so automated screening could not produce a reliable decision." %}
+        {% endif %}
+    {% endif %}
+
+    <div class="report-shell">
         <section class="report-heading" aria-labelledby="report-title">
             <p class="eyebrow">AI-Based Academic Document Screening System</p>
             <h1 id="report-title">Screening report</h1>
-            <p>Review the screening output and any notes provided for this marksheet.</p>
+            <p>Review the automated classification, estimated probability, document quality metrics, and recommended next steps.</p>
         </section>
 
         <article class="report-panel">
             <header class="report-file">
-                <span class="file-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                        <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+                {% if preview_data_uri %}
+                    <div class="result-thumbnail-wrap">
+                        <img
+                            class="result-thumbnail"
+                            src="{{ preview_data_uri }}"
+                            alt="Thumbnail preview of {{ filename or 'uploaded marksheet' }}"
+                        >
+                    </div>
+                {% else %}
+                    <span class="file-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                {% endif %}
                 <div class="report-file-info">
                     <span class="file-label">Uploaded document</span>
-                    <p class="result-filename">{{ filename }}</p>
+                    <p class="result-filename">{{ filename or "Unnamed document" }}</p>
+                    <p class="file-submeta">{% if preview_data_uri %}Marksheet thumbnail preview{% else %}Document screening record{% endif %}</p>
                 </div>
+                <span class="status-pill {{ outcome_class }}">{{ raw_status }}</span>
             </header>
 
-            <section class="outcome-section" aria-labelledby="outcome-label">
-                <p class="outcome-label" id="outcome-label">Screening outcome</p>
-                <p class="outcome-value">{{ screening_result }}</p>
+            <section class="outcome-section {{ outcome_class }}" aria-labelledby="outcome-label">
+                <div class="outcome-header">
+                    <span class="outcome-icon" aria-hidden="true">
+                        {% if status_lower == "genuine-looking" %}
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="m8.5 12.2 2.3 2.3 4.8-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        {% elif status_lower == "suspicious" %}
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 3.8 20.5 19a1 1 0 0 1-.87 1.5H4.37A1 1 0 0 1 3.5 19L12 3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M12 9.5v4.5M12 16.8h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                            </svg>
+                        {% else %}
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M12 8.2v4.3M12 15.6h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                            </svg>
+                        {% endif %}
+                    </span>
+                    <div class="outcome-text">
+                        <div class="outcome-title-row">
+                            <p class="outcome-label" id="outcome-label">Classification</p>
+                            <span class="outcome-badge">{{ badge_text }}</span>
+                        </div>
+                        <p class="outcome-value">{{ raw_status }}</p>
+                    </div>
+                </div>
+                <p class="outcome-summary">{{ outcome_summary }}</p>
             </section>
 
-            <section class="warnings-section" aria-labelledby="warnings-title">
-                <h2 id="warnings-title">Warnings and notes</h2>
+            <section class="report-section probability-section" aria-labelledby="probability-title">
+                <div class="probability-header">
+                    <div>
+                        <h2 id="probability-title">Estimated manipulation probability</h2>
+                        <p class="section-subcopy">
+                            {% if is_reliable %}
+                                {% if model_version == 'stage3' %}Automated screening estimate from layout-agnostic forensic features—not confirmed fraud.{% else %}Automated screening estimate based on regional layout features—not confirmed fraud.{% endif %}
+                            {% else %}
+                                Automated model output is unreliable because quality or template checks did not pass.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="probability-readout">
+                        {% if has_score %}
+                            <span class="probability-number {{ outcome_class }}">{{ "%.1f"|format(score_val) }}%</span>
+                        {% else %}
+                            <span class="probability-number is-unavailable">Unavailable</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div
+                    class="progress-track"
+                    role="progressbar"
+                    aria-label="Estimated manipulation probability"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="{{ '%.1f'|format(clamped_score) if has_score else 0 }}"
+                >
+                    <div
+                        class="progress-fill {{ outcome_class }}{% if not is_reliable %} is-unreliable{% endif %}"
+                        style="width: {{ '%.1f'|format(clamped_score) if has_score else 0 }}%;"
+                    ></div>
+                    <span class="threshold-marker" aria-hidden="true" title="Provisional 50% screening threshold"></span>
+                </div>
+
+                <div class="progress-scale" aria-hidden="true">
+                    <span>0% · Lower risk</span>
+                    <span>50% provisional threshold</span>
+                    <span>100% · Higher risk</span>
+                </div>
+            </section>
+
+            {% if status_lower == "inconclusive" and ns.has_ood %}
+            <section class="report-callout callout-ood" aria-labelledby="ood-title">
+                <div class="callout-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="callout-body">
+                    <h2 id="ood-title">Outside supported template range (OOD check)</h2>
+                    <p>
+                        This document falls outside the supported marksheet template range used by the screening model.
+                        Because its layout or visual characteristics differ from expected training templates, the automated
+                        prediction may be unreliable and should not be used to judge authenticity.
+                    </p>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if status_lower == "suspicious" or status_lower == "inconclusive" %}
+            <section class="report-callout callout-review {{ outcome_class }}" aria-labelledby="review-title">
+                <div class="callout-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="m16.5 11 2 2 3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="callout-body">
+                    <h2 id="review-title">Human review recommended</h2>
+                    {% if status_lower == "suspicious" %}
+                    <p>
+                        Automated screening flagged potential irregularities. Please arrange manual review by a qualified
+                        verifier—inspect the original physical or official digital marksheet and cross-check student
+                        records directly with the issuing institution.
+                    </p>
+                    {% else %}
+                    <p>
+                        Because automated screening returned an inconclusive outcome, human review is required. Inspect
+                        the document manually or request a sharper, properly aligned scan matching a supported format.
+                    </p>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="report-section warnings-section" aria-labelledby="reasons-title">
+                <h2 id="reasons-title">Screening findings</h2>
                 {% if warnings %}
-                    <ul class="warning-list">
+                    <ul class="reason-list">
                         {% for warning in warnings %}
-                            <li>{{ warning }}</li>
+                            {% set w_lower = warning|lower %}
+                            <li class="reason-item">
+                                {% if "text could not be read reliably" in w_lower %}
+                                    <p class="reason-headline">Text readability check failed</p>
+                                    <p class="reason-plain">
+                                        OCR could not read the document text clearly enough for reliable screening.
+                                        Try uploading a sharper, well-lit image without blur or heavy compression.
+                                    </p>
+                                    <p class="reason-raw">Backend note: {{ warning }}</p>
+                                {% elif "too blurry" in w_lower %}
+                                    <p class="reason-headline">Image sharpness is too low</p>
+                                    <p class="reason-plain">
+                                        The uploaded image is too blurry for automated visual checks. Please upload a clearer,
+                                        in-focus scan or photograph.
+                                    </p>
+                                    <p class="reason-raw">Backend note: {{ warning }}</p>
+                                {% elif "outside the supported" in w_lower or "template distribution" in w_lower %}
+                                    <p class="reason-headline">Document falls outside supported template range</p>
+                                    <p class="reason-plain">
+                                        The document layout or visual characteristics do not match the supported marksheet
+                                        template distribution, making automated prediction unreliable.
+                                    </p>
+                                    <p class="reason-raw">Backend note: {{ warning }}</p>
+                                {% elif "above the provisional" in w_lower %}
+                                    <p class="reason-headline">Potential manipulation indicators observed</p>
+                                    <p class="reason-plain">
+                                        Measurements across key text and mark regions exceeded the screening threshold,
+                                        indicating differences worth verifying through human review.
+                                    </p>
+                                    <p class="reason-raw">Backend note: {{ warning }}</p>
+                                {% elif "below the provisional" in w_lower %}
+                                    <p class="reason-headline">Within expected baseline range</p>
+                                    <p class="reason-plain">
+                                        Measurements across key text and mark regions stayed below the screening threshold,
+                                        with no strong automated signs of alteration detected.
+                                    </p>
+                                    <p class="reason-raw">Backend note: {{ warning }}</p>
+                                {% else %}
+                                    <p class="reason-headline">Screening note</p>
+                                    <p class="reason-plain">{{ warning }}</p>
+                                {% endif %}
+                            </li>
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="no-warnings">No warnings were provided.</p>
+                    <p class="no-warnings">No specific screening notes were returned by the backend.</p>
                 {% endif %}
             </section>
 
+            <section class="report-section quality-section" aria-labelledby="quality-title">
+                <div class="quality-heading-row">
+                    <div>
+                        <h2 id="quality-title">Document quality &amp; screening checks</h2>
+                        <p class="section-subcopy">Measured image and readability values reported by the screening pipeline.</p>
+                    </div>
+                </div>
+
+                <div class="quality-grid">
+                    <div class="quality-card">
+                        <div class="quality-card-top">
+                            <span class="quality-label">OCR readability</span>
+                            {% if q.get("ocr_confidence") is not none %}
+                                {% if q.get("ocr_passed") is sameas true %}
+                                    <span class="quality-badge is-good">Good</span>
+                                {% elif q.get("ocr_passed") is sameas false %}
+                                    <span class="quality-badge is-poor">Poor</span>
+                                {% else %}
+                                    <span class="quality-badge is-measured">Measured</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="quality-badge is-unavailable">Unavailable</span>
+                            {% endif %}
+                        </div>
+                        {% if q.get("ocr_confidence") is not none %}
+                            <span class="quality-value">{{ "%.1f"|format(q.ocr_confidence) }}%</span>
+                            <span class="quality-status {% if q.get('ocr_passed') is sameas true %}is-pass{% elif q.get('ocr_passed') is sameas false %}is-warn{% else %}is-neutral{% endif %}">
+                                {% if q.get("ocr_passed") is sameas true %}
+                                    Text readable (min {{ '%.1f'|format(q.get('ocr_min', 70.0)) }}%)
+                                {% elif q.get("ocr_passed") is sameas false %}
+                                    Low readability (min {{ '%.1f'|format(q.get('ocr_min', 70.0)) }}%)
+                                {% else %}
+                                    OCR confidence score
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="quality-value is-unavailable">Unavailable</span>
+                            <span class="quality-status is-neutral">Not reported</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="quality-card">
+                        <div class="quality-card-top">
+                            <span class="quality-label">Image sharpness</span>
+                            {% if q.get("blur_score") is not none %}
+                                {% if q.get("blur_passed") is sameas true %}
+                                    <span class="quality-badge is-good">Good</span>
+                                {% elif q.get("blur_passed") is sameas false %}
+                                    <span class="quality-badge is-poor">Poor</span>
+                                {% else %}
+                                    <span class="quality-badge is-measured">Measured</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="quality-badge is-unavailable">Unavailable</span>
+                            {% endif %}
+                        </div>
+                        {% if q.get("blur_score") is not none %}
+                            <span class="quality-value">{{ "%.1f"|format(q.blur_score) }}</span>
+                            <span class="quality-status {% if q.get('blur_passed') is sameas true %}is-pass{% elif q.get('blur_passed') is sameas false %}is-warn{% else %}is-neutral{% endif %}">
+                                {% if q.get("blur_passed") is sameas true %}
+                                    Clear focus (min {{ '%.1f'|format(q.get('blur_min', 5.0)) }})
+                                {% elif q.get("blur_passed") is sameas false %}
+                                    Too blurry (min {{ '%.1f'|format(q.get('blur_min', 5.0)) }})
+                                {% else %}
+                                    Laplacian sharpness score
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="quality-value is-unavailable">Unavailable</span>
+                            <span class="quality-status is-neutral">Not reported</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="quality-card">
+                        <div class="quality-card-top">
+                            <span class="quality-label">Template match (OOD check)</span>
+                            {% if q.get("ood_triggered") is sameas false %}
+                                <span class="quality-badge is-good">Good</span>
+                            {% elif q.get("ood_triggered") is sameas true %}
+                                <span class="quality-badge is-poor">Poor</span>
+                            {% else %}
+                                <span class="quality-badge is-unavailable">Unavailable</span>
+                            {% endif %}
+                        </div>
+                        {% if q.get("ood_triggered") is sameas true %}
+                            <span class="quality-value">Out of range</span>
+                            <span class="quality-status is-warn">
+                                {% if q.get("sv_distance") is not none %}
+                                    Outside template · Distance {{ "%.1f"|format(q.sv_distance) }} (limit 8.0)
+                                {% else %}
+                                    Outside supported template
+                                {% endif %}
+                            </span>
+                        {% elif q.get("ood_triggered") is sameas false %}
+                            <span class="quality-value">Supported</span>
+                            <span class="quality-status is-pass">
+                                {% if q.get("sv_distance") is not none %}
+                                    Within template · Distance {{ "%.1f"|format(q.sv_distance) }} (limit 8.0)
+                                {% else %}
+                                    Within template range
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="quality-value is-unavailable">Unavailable</span>
+                            <span class="quality-status is-neutral">Not reported</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="quality-card">
+                        <div class="quality-card-top">
+                            <span class="quality-label">Image contrast &amp; noise</span>
+                            {% if q.get("contrast") is not none %}
+                                <span class="quality-badge is-measured">Measured</span>
+                            {% else %}
+                                <span class="quality-badge is-unavailable">Unavailable</span>
+                            {% endif %}
+                        </div>
+                        {% if q.get("contrast") is not none %}
+                            <span class="quality-value">{{ "%.1f"|format(q.contrast) }}</span>
+                            <span class="quality-status is-neutral">
+                                {% if q.get("noise_level") is not none %}
+                                    Contrast SD · Noise {{ "%.2f"|format(q.noise_level) }}
+                                {% else %}
+                                    Grayscale tonal spread
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="quality-value is-unavailable">Unavailable</span>
+                            <span class="quality-status is-neutral">Not reported</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
             <footer class="report-footer">
-                <p class="report-disclaimer">
-                    Automated screening is an initial review aid and does not
-                    independently establish that a document is fraudulent.
-                </p>
-                <a class="primary-button report-action" href="/">Screen another document</a>
+                <div class="report-disclaimer" role="note" aria-label="Screening disclaimer">
+                    <strong>Disclaimer:</strong> EduDoc provides AI-assisted document screening. Its predictions are not proof of authenticity or forgery. Final verification requires human review.
+                </div>
+                <div class="report-actions">
+                    <button class="secondary-button print-button" id="print-report-button" type="button" onclick="window.print()">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 9V4.5h10V9M7 16.5H5a1.5 1.5 0 0 1-1.5-1.5v-4.5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 1-1.5 1.5h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="7" y="13.5" width="10" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                        </svg>
+                        Print Report
+                    </button>
+                    <a class="primary-button report-action" href="{{ url_for('home') }}">Screen another document</a>
+                </div>
             </footer>
         </article>
-    </main>
-
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <span>EduDoc</span>
-            <span>Academic project · Preliminary screening aid</span>
-        </div>
-    </footer>
-</body>
-</html>
+    </div>
+{% endblock %}

@@ -1,13 +1,58 @@
 
+import os
+import shutil
+from pathlib import Path
+
 import cv2
 import numpy as np
 import pytesseract
 from PIL import Image
 
-# Set the Tesseract OCR installation path
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+
+def configure_tesseract() -> str:
+    """Resolve and configure the Tesseract OCR executable path."""
+    env_cmd = (
+        os.environ.get("TESSERACT_CMD")
+        or os.environ.get("TESSERACT_PATH")
+        or ""
+    ).strip().strip('"')
+
+    if env_cmd:
+        env_path = Path(env_cmd)
+        if env_path.is_file():
+            pytesseract.pytesseract.tesseract_cmd = str(env_path)
+            return str(env_path)
+
+        resolved_env = shutil.which(env_cmd)
+        if resolved_env:
+            pytesseract.pytesseract.tesseract_cmd = resolved_env
+            return resolved_env
+
+        raise RuntimeError(
+            f"Configured Tesseract OCR executable was not found: {env_cmd}. "
+            "Check TESSERACT_CMD / TESSERACT_PATH or install Tesseract OCR."
+        )
+
+    on_path = shutil.which("tesseract")
+    if on_path:
+        pytesseract.pytesseract.tesseract_cmd = on_path
+        return on_path
+
+    if os.name == "nt":
+        windows_defaults = (
+            Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe"),
+            Path(r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"),
+            Path.home() / "AppData" / "Local" / "Programs" / "Tesseract-OCR" / "tesseract.exe",
+        )
+        for candidate in windows_defaults:
+            if candidate.is_file():
+                pytesseract.pytesseract.tesseract_cmd = str(candidate)
+                return str(candidate)
+
+    raise RuntimeError(
+        "Tesseract OCR executable could not be located. "
+        "Install Tesseract OCR and add it to PATH, or set the TESSERACT_CMD environment variable."
+    )
 
 
 def extract_features(image_path: str) -> dict:
@@ -19,7 +64,12 @@ def extract_features(image_path: str) -> dict:
 
     # Resize image to fixed width of 1000 pixels
     height, width = image.shape[:2]
+    if width <= 0 or height <= 0:
+        raise ValueError(f"Invalid image dimensions: {image_path}")
+
     new_height = round(height * 1000 / width)
+    if new_height <= 0:
+        raise ValueError(f"Invalid resized image height for: {image_path}")
 
     resized = cv2.resize(image, (1000, new_height))
 
@@ -52,12 +102,18 @@ def extract_features(image_path: str) -> dict:
     contrast = float(gray.std())
 
     # 5. OCR confidence
+    configure_tesseract()
     resized_pil = Image.fromarray(gray)
 
-    ocr_data = pytesseract.image_to_data(
-        resized_pil,
-        output_type=pytesseract.Output.DICT
-    )
+    try:
+        ocr_data = pytesseract.image_to_data(
+            resized_pil,
+            output_type=pytesseract.Output.DICT
+        )
+    except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError, OSError) as exc:
+        raise RuntimeError(
+            f"OCR analysis failed because Tesseract OCR could not run: {exc}"
+        ) from exc
 
     valid_confidences = []
 

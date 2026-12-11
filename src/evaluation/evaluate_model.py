@@ -10,8 +10,10 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_s
                              confusion_matrix, ConfusionMatrixDisplay)
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.append(str(ROOT / "src" / "evaluation"))
-from run_experiments import make_models, ID_COLUMNS      # same three models as the experiments
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.evaluation.run_experiments import make_models, ID_COLUMNS      # same three models as the experiments
 
 REPORTS = ROOT / "reports"
 

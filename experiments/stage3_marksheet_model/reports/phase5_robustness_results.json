@@ -1,0 +1,80 @@
+[
+  {
+    "condition": "rotation_2deg",
+    "n_images": 120,
+    "accuracy": 0.8667,
+    "precision": 0.8793,
+    "recall": 0.85,
+    "f1": 0.8644,
+    "genuine_false_positive_rate": 0.1167,
+    "tn": 53,
+    "fp": 7,
+    "fn": 9,
+    "tp": 51
+  },
+  {
+    "condition": "jpeg_q50",
+    "n_images": 120,
+    "accuracy": 0.775,
+    "precision": 0.7143,
+    "recall": 0.9167,
+    "f1": 0.8029,
+    "genuine_false_positive_rate": 0.3667,
+    "tn": 38,
+    "fp": 22,
+    "fn": 5,
+    "tp": 55
+  },
+  {
+    "condition": "resize_750",
+    "n_images": 120,
+    "accuracy": 0.8167,
+    "precision": 0.7879,
+    "recall": 0.8667,
+    "f1": 0.8254,
+    "genuine_false_positive_rate": 0.2333,
+    "tn": 46,
+    "fp": 14,
+    "fn": 8,
+    "tp": 52
+  },
+  {
+    "condition": "resize_1400",
+    "n_images": 120,
+    "accuracy": 0.8417,
+    "precision": 0.8361,
+    "recall": 0.85,
+    "f1": 0.843,
+    "genuine_false_positive_rate": 0.1667,
+    "tn": 50,
+    "fp": 10,
+    "fn": 9,
+    "tp": 51
+  },
+  {
+    "condition": "scan_noise",
+    "n_images": 120,
+    "accuracy": 0.8333,
+    "precision": 0.8704,
+    "recall": 0.7833,
+    "f1": 0.8246,
+    "genuine_false_positive_rate": 0.1167,
+    "tn": 53,
+    "fp": 7,
+    "fn": 13,
+    "tp": 47
+  },
+  {
+    "condition": "photocopy_degrade",
+    "n_images": 120,
+    "accuracy": 0.8,
+    "precision": 0.9286,
+    "recall": 0.65,
+    "f1": 0.7647,
+    "genuine_false_positive_rate": 0.05,
+    "tn": 57,
+    "fp": 3,
+    "fn": 21,
+    "tp": 39
+  }
+]

@@ -3,8 +3,10 @@ from pathlib import Path
 import cv2
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.append(str(ROOT / "src" / "feature_extraction"))
-from feature_extraction import extract_features
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.feature_extraction.feature_extraction import extract_features
 
 src = cv2.imread(str(ROOT / "data/raw/genuine/marksheet/marksheet_001.png"))
 tmp = ROOT / "data/processed/_sweep.png"

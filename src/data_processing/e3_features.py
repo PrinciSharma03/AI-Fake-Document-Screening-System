@@ -11,15 +11,13 @@ from pathlib import Path
 # --------------------------------------------------
 
 ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 E3_RAW = ROOT / "data" / "raw" / "e3"
 E3_OUT = ROOT / "data" / "processed" / "e3"
 
-
-# Import the existing five-feature extractor
-sys.path.append(str(ROOT / "src" / "feature_extraction"))
-
-from feature_extraction import extract_features
+from src.feature_extraction.feature_extraction import extract_features
 
 
 # --------------------------------------------------
@@ -82,12 +80,17 @@ def load_gray(image_path):
 
     height, width = image.shape[:2]
 
-    if width == 0:
+    if width <= 0 or height <= 0:
         raise ValueError(
             f"Invalid image dimensions: {image_path}"
         )
 
     new_height = round(height * 1000 / width)
+
+    if new_height <= 0:
+        raise ValueError(
+            f"Invalid resized image height: {image_path}"
+        )
 
     image = cv2.resize(
         image,

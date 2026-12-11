@@ -1,0 +1,4 @@
+eval_cohort,n,accuracy,precision,recall,f1,fpr,fnr,roc_auc,tn,fp,fn,tp
+e3v1_unseen_resample,80,0.975,0.9524,1.0,0.9756,0.05,0.0,1.0,38,2,0,40
+familiar_test,70,0.8,0.8387,0.7429,0.7879,0.1429,0.2571,0.8669,30,5,9,26
+unseen_test_template,240,0.8417,0.7929,0.925,0.8538,0.2417,0.075,0.9405,91,29,9,111

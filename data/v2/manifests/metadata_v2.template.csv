@@ -1,0 +1,1 @@
+image_id,source_id,document_group_id,institution_id,template_id,source_type,authenticity,manipulation_type,document_type,image_format,resolution,split,file_relpath,rendered_path,benign_transforms,page_count,page_index,pdf_kind,dpi,file_size_bytes,sha256,pixel_sha256,phash,dhash,duplicate_cluster_id,duplicate_status,eval_protocol,pii_redacted,notes

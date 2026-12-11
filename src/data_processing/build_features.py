@@ -3,10 +3,12 @@ import pandas as pd
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed" / "features.csv"
-sys.path.append(str(ROOT / "src" / "feature_extraction"))
-from feature_extraction import extract_features      # teammate's function
+from src.feature_extraction.feature_extraction import extract_features      # teammate's function
 
 FEATURE_NAMES = ["blur_score", "noise_level", "edge_density", "contrast", "ocr_confidence"]
 

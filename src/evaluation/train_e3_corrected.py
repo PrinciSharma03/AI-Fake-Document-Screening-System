@@ -1,5 +1,6 @@
 
 import joblib
+import numpy as np
 import pandas as pd
 from pathlib import Path
 from sklearn.pipeline import make_pipeline
@@ -9,7 +10,7 @@ from sklearn.svm import SVC
 ROOT = Path(__file__).resolve().parents[2]
 
 DATA_PATH = ROOT / "data" / "processed" / "e3" / "features_train.csv"
-MODEL_PATH = ROOT / "models" / "e3_corrected_model.joblib"
+MODEL_PATH = ROOT / "models" / "screening_model.joblib"
 
 ID_COLUMNS = ["filename", "doc_type", "label", "group_id"]
 
@@ -44,6 +45,12 @@ def main():
     if X.isnull().any().any():
         raise ValueError("Training features contain missing values.")
 
+    if not np.isfinite(X.to_numpy(dtype=float)).all():
+        raise ValueError("Training features contain NaN or infinite values.")
+
+    if not {0, 1}.issubset(set(y.unique())):
+        raise ValueError("Training labels must contain both class 0 (genuine) and class 1 (manipulated).")
+
     print("Training corrected E3 model...")
     print("Training rows:", len(df))
     print("Relative features:", len(feature_names))
@@ -58,6 +65,9 @@ def main():
     )
 
     model.fit(X, y)
+
+    if 1 not in list(model.classes_):
+        raise ValueError("Trained model does not contain manipulated class (1).")
 
     bundle = {
         "model": model,

@@ -9,11 +9,11 @@ from sklearn.model_selection import GroupKFold, cross_val_predict
 
 # Project root
 ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 # Import the same models and evaluation metrics used in earlier experiments
-sys.path.append(str(ROOT / "src" / "evaluation"))
-
-from run_experiments import make_models, score_row
+from src.evaluation.run_experiments import make_models, score_row
 
 
 # E3 dataset paths

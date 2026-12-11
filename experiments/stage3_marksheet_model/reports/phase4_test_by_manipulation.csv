@@ -1,0 +1,9 @@
+manipulation_type,n,true_label,accuracy_or_detection_rate,flagged_manipulated,flagged_genuine
+brightness_contrast_splice,26,1,0.8462,22,4
+copy_move_patch,26,1,0.7308,19,7
+e3v1_resample,40,1,1.0,40,0
+erase_and_overwrite,26,1,1.0,26,0
+local_sharpen_or_blur_tamper,26,1,0.9615,25,1
+none,195,0,0.8154,36,159
+resample_jpeg_patch,25,1,1.0,25,0
+retype_patch,26,1,0.7692,20,6

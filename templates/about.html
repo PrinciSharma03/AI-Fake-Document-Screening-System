@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% set active_nav = "about" %}
+
+{% block title %}About EduDoc | EduDoc{% endblock %}
+{% block page_label %}About EduDoc{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <section class="page-intro-card">
+        <div>
+            <p class="eyebrow">Academic Project Overview</p>
+            <h1>About EduDoc</h1>
+            <p class="welcome-tagline">Trust Every Document. Verify Every Detail.</p>
+            <p class="page-intro-copy">
+                EduDoc is a Python and scikit-learn research prototype designed to assist human reviewers in screening
+                academic marksheet images for potential signs of localized manipulation.
+            </p>
+        </div>
+        <div class="page-intro-actions">
+            <a class="primary-button inline-cta" href="{{ url_for('home') }}#quick-upload">Screen a Document</a>
+        </div>
+    </section>
+
+    <div class="content-two-col">
+        <section class="panel-card" aria-labelledby="scope-title">
+            <div class="panel-header">
+                <div>
+                    <p class="workspace-kicker">System Design</p>
+                    <h2 id="scope-title">Scope &amp; Architecture</h2>
+                </div>
+            </div>
+            <div class="overview-list">
+                <div class="overview-item">
+                    <span class="overview-badge is-teal">Production Baseline</span>
+                    <p>{% if model_version == 'stage3' %}The live web application uses the Stage 3 Logistic Regression model on 97 layout-agnostic forensic features (trained on a synthetic 2,600-image, 12-template dataset) with OCR and blur quality gates. It has no template-range (OOD) gate yet, and it has not been validated on real marksheets.{% else %}The live web application uses an RBF SVM model trained on 40 fixed-region relative features with explicit OCR, blur, and support-vector OOD safety gates.{% endif %}</p>
+                </div>
+                <div class="overview-item">
+                    <span class="overview-badge is-navy">Privacy-Aware Processing</span>
+                    <p>Uploaded images are stored only in temporary files during inference and immediately deleted in a cleanup block after screening completes.</p>
+                </div>
+                <div class="overview-item">
+                    <span class="overview-badge is-neutral">Human-in-the-Loop</span>
+                    <p>Automated outputs act strictly as preliminary triage indicators to prioritize manual verification with official institutional records.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="limits-title">
+            <div class="panel-header">
+                <div>
+                    <p class="workspace-kicker">Responsible Use</p>
+                    <h2 id="limits-title">Known Constraints &amp; Disclaimer</h2>
+                </div>
+            </div>
+            <div class="overview-list">
+                <div class="overview-item">
+                    <span class="overview-badge is-neutral">Template Specificity</span>
+                    <p>{% if model_version == 'stage3' %}The Stage 3 model is layout-agnostic and was tested on 12 synthetic templates. It will give a verdict on unfamiliar layouts, so unverified real-world documents need extra human review. Set <code>EDUDOC_MODEL_VERSION=e3_v1</code> to switch back to the template-specific E3 v1 model.{% else %}The live E3 v1 screening model is calibrated to its supported portrait marksheet template. Unfamiliar layouts intentionally return <strong>Inconclusive</strong>.{% endif %}</p>
+                </div>
+                <div class="overview-item">
+                    <span class="overview-badge is-neutral">Synthetic Evaluation Scope</span>
+                    <p>Models were trained and evaluated on controlled synthetic marksheet datasets; real-world camera captures and physical institutional verification remain outside automated guarantees.</p>
+                </div>
+            </div>
+            <div class="report-disclaimer" role="note">
+                <strong>Disclaimer:</strong> EduDoc provides AI-assisted document screening. Its predictions are not proof of authenticity or forgery. Final verification requires human review.
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

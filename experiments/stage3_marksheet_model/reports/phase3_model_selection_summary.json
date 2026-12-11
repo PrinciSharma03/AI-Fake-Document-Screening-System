@@ -1,0 +1,30 @@
+{
+  "selected_model": "logistic_regression",
+  "selected_feature_set": "forensic_no_global_97",
+  "selected_threshold": 0.35,
+  "selected_artifact": "experiments/stage3_marksheet_model/models/stage3_selected_best_model.joblib",
+  "selected_sha256": "6f06ce73c54e89108c9fd4708b8ddd12aa34e0d38d5ba3187bc2dee85e2118d1",
+  "validation_metrics_row": {
+    "feature_set": "forensic_no_global_97",
+    "n_features": 97,
+    "model": "logistic_regression",
+    "best_params": "{\"C\": 0.5, \"class_weight\": null}",
+    "tuned_threshold": 0.35,
+    "train_acc": 0.8824,
+    "train_f1": 0.8767,
+    "val_acc_05": 0.8359,
+    "val_f1_05": 0.8192,
+    "val_unseen_acc_05": 0.8346,
+    "val_unseen_f1_05": 0.8155,
+    "val_acc_tuned": 0.8462,
+    "val_prec_tuned": 0.8497,
+    "val_rec_tuned": 0.841,
+    "val_f1_tuned": 0.8454,
+    "val_auc": 0.9126,
+    "val_unseen_acc_tuned": 0.85,
+    "val_unseen_f1_tuned": 0.8471,
+    "artifact_path": "experiments/stage3_marksheet_model/models/stage3_forensic_no_global_97_logistic_regression.joblib",
+    "artifact_sha256": "6f06ce73c54e89108c9fd4708b8ddd12aa34e0d38d5ba3187bc2dee85e2118d1"
+  },
+  "comparison_csv": "experiments/stage3_marksheet_model/reports/phase3_validation_model_comparison.csv"
+}

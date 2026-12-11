@@ -9,4 +9,5 @@ Pillow
 pytesseract
 matplotlib
 seaborn
+pymupdf
 
