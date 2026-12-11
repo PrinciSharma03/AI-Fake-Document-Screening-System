@@ -1,0 +1,2 @@
+feature_set,model,n_features,cv_f1,test_accuracy,test_precision,test_recall,test_f1,tn,fp,fn,tp,best_params
+relative,svm,40,0.729,0.8,0.853,0.725,0.784,35,5,11,29,"{'model__C': 100, 'model__class_weight': None, 'model__gamma': 'scale'}"

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set active_nav = "how_it_works" %}
+
+{% block title %}How It Works | EduDoc{% endblock %}
+{% block page_label %}How It Works{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <section class="page-intro-card">
+        <div>
+            <p class="eyebrow">Screening Methodology</p>
+            <h1>How EduDoc Works</h1>
+            <p class="page-intro-copy">
+                EduDoc combines optical character recognition, image quality validation, {% if model_version == 'stage3' %}and layout-agnostic forensic feature analysis{% else %}template-range verification,
+                and regional forensic feature analysis{% endif %} to support preliminary marksheet screening.
+            </p>
+        </div>
+        <div class="page-intro-actions">
+            <a class="primary-button inline-cta" href="{{ url_for('home') }}#quick-upload">Screen a Document</a>
+        </div>
+    </section>
+
+    <div class="content-two-col">
+        <section class="panel-card" aria-labelledby="steps-guide-title">
+            <div class="panel-header">
+                <div>
+                    <p class="workspace-kicker">3-Step Workflow</p>
+                    <h2 id="steps-guide-title">User Screening Steps</h2>
+                </div>
+            </div>
+            <ol class="process-list">
+                <li>
+                    <span class="process-number">01</span>
+                    <span class="process-step">
+                        <span class="process-title">Upload a marksheet image</span>
+                        <span class="process-desc">Submit a JPG, JPEG, or PNG portrait marksheet up to 5 MB using drag-and-drop or file selection.</span>
+                    </span>
+                </li>
+                <li>
+                    <span class="process-number">02</span>
+                    <span class="process-step">
+                        <span class="process-title">Automated quality &amp; regional checks</span>
+                        <span class="process-desc">EduDoc resizes the image to 1000 px width, runs Tesseract OCR, measures blur/contrast/noise, and extracts {% if model_version == 'stage3' %}97 layout-agnostic forensic features{% else %}40 regional delta features{% endif %}.</span>
+                    </span>
+                </li>
+                <li>
+                    <span class="process-number">03</span>
+                    <span class="process-step">
+                        <span class="process-title">Inspect report &amp; verify manually</span>
+                        <span class="process-desc">Review the classification, estimated manipulation probability, quality badges, and print the report for human verification.</span>
+                    </span>
+                </li>
+            </ol>
+        </section>
+
+        <section class="panel-card" aria-labelledby="gates-title">
+            <div class="panel-header">
+                <div>
+                    <p class="workspace-kicker">Quality &amp; Safety Gates</p>
+                    <h2 id="gates-title">Automated Screening Stages</h2>
+                </div>
+            </div>
+            <div class="overview-list">
+                <div class="overview-item">
+                    <span class="overview-badge is-teal">Stage 1 · OCR Check</span>
+                    <p>Measures Tesseract OCR word confidence. Documents below <strong>{% if model_version == 'stage3' %}40.0{% else %}70.0{% endif %}%</strong> confidence are flagged as <strong>Inconclusive</strong>.</p>
+                </div>
+                <div class="overview-item">
+                    <span class="overview-badge is-navy">Stage 2 · Sharpness Check</span>
+                    <p>Computes Laplacian variance blur score. Images below <strong>5.0</strong> are flagged as too blurry for reliable prediction.</p>
+                </div>
+                <div class="overview-item">
+                    <span class="overview-badge is-neutral">Stage 3 · Template OOD Check</span>
+                    {% if model_version == 'stage3' %}<p>Not available in the Stage 3 model. Unfamiliar layouts are scored rather than rejected, so human review matters more.</p>{% else %}<p>Checks standardized distance to the nearest SVM support vector (limit <strong>8.0</strong>) so out-of-distribution templates return <strong>Inconclusive</strong>.</p>{% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel-card" aria-labelledby="outcomes-guide-title">
+        <div class="panel-header">
+            <div>
+                <p class="workspace-kicker">Classifications</p>
+                <h2 id="outcomes-guide-title">Understanding the Three Outcomes</h2>
+            </div>
+        </div>
+        <div class="outcomes-explain-grid">
+            <article class="outcome-explain-card is-genuine">
+                <span class="status-pill outcome-genuine">Genuine-looking</span>
+                <p>Quality and template checks passed, and the estimated manipulation probability fell below the provisional 50% threshold.</p>
+            </article>
+            <article class="outcome-explain-card is-suspicious">
+                <span class="status-pill outcome-suspicious">Suspicious</span>
+                <p>Quality and template checks passed, and the estimated manipulation probability reached or exceeded 50%. Human verification is recommended.</p>
+            </article>
+            <article class="outcome-explain-card is-inconclusive">
+                <span class="status-pill outcome-inconclusive">Inconclusive</span>
+                <p>Triggered when OCR readability, image sharpness, or template-range (OOD) checks fail. Automated scoring is unreliable and manual review is required.</p>
+            </article>
+        </div>
+    </section>
+</div>
+{% endblock %}

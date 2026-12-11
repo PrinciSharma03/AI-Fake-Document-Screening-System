@@ -1,94 +1,135 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f6f5f0">
-    <title>EduDoc | AI-Based Academic Document Screening System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="/" aria-label="EduDoc home">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                        <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-                <span>EduDoc</span>
-            </a>
-            <nav class="site-nav" aria-label="Main navigation">
-                <a class="nav-link" href="/" aria-current="page">New screening</a>
-            </nav>
+{% extends "base.html" %}
+{% set active_nav = "dashboard" %}
+
+{% block title %}EduDoc | Document Screening Dashboard{% endblock %}
+{% block page_label %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- 1. Welcome Banner -->
+    <section class="welcome-banner" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+            <span class="eyebrow">AI-Based Academic Document Screening System</span>
+            <h1 id="welcome-title">Welcome to EduDoc</h1>
+            <p class="welcome-tagline">Trust Every Document. Verify Every Detail.</p>
+            <p class="welcome-desc">
+                Screen academic marksheet images for potential tampering indicators using OCR readability,
+                image quality checks, {% if model_version == 'stage3' %}and layout-agnostic forensic analysis{% else %}template-range verification, and regional forensic analysis{% endif %}.
+            </p>
         </div>
-    </header>
+        <div class="welcome-cta-group">
+            <a class="primary-button welcome-cta" href="#quick-upload" data-scroll-upload="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 15.5V4.75m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4.75 14.5v2.75a2 2 0 0 0 2 2h10.5a2 2 0 0 0 2-2V14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Screen a Document</span>
+            </a>
+            <a class="secondary-button welcome-secondary" href="{{ url_for('how_it_works') }}">
+                How It Works
+            </a>
+        </div>
+    </section>
 
-    <main class="upload-layout">
-        <section class="intro-column" aria-labelledby="page-title">
-            <p class="eyebrow">AI-Based Academic Document Screening System</p>
-            <h1 id="page-title">Verify before you trust.</h1>
-            <p class="intro-copy">
-                Screen academic marksheet images for possible signs of manipulation.
-                Review the findings as a starting point for closer verification.
-            </p>
+    <!-- 2. Information Cards -->
+    <section class="info-cards-grid" aria-label="Screening system capabilities">
+        <article class="info-card">
+            <div class="info-card-icon is-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M13.5 4v4h4M8.5 13h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="info-card-body">
+                <span class="info-card-label">Supported formats</span>
+                <p class="info-card-value">JPG, JPEG, PNG</p>
+                <span class="info-card-meta">Portrait marksheet images</span>
+            </div>
+        </article>
 
-            <ol class="process-list" aria-label="Screening process">
-                <li>
-                    <span class="process-number">01</span>
-                    <span>Upload your marksheet</span>
-                </li>
-                <li>
-                    <span class="process-number">02</span>
-                    <span>Image and text analysis</span>
-                </li>
-                <li>
-                    <span class="process-number">03</span>
-                    <span>Review screening results</span>
-                </li>
-            </ol>
+        <article class="info-card">
+            <div class="info-card-icon is-navy" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4.75 7.5A2.75 2.75 0 0 1 7.5 4.75h9A2.75 2.75 0 0 1 19.25 7.5v9a2.75 2.75 0 0 1-2.75 2.75h-9a2.75 2.75 0 0 1-2.75-2.75v-9Z" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M8.5 12h7M12 8.5v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="info-card-body">
+                <span class="info-card-label">Maximum file size</span>
+                <p class="info-card-value">5 MB</p>
+                <span class="info-card-meta">Validated client &amp; server side</span>
+            </div>
+        </article>
 
-            <p class="screening-note">
-                <span class="note-rule" aria-hidden="true"></span>
-                An initial screening aid—not definitive proof of fraud.
-            </p>
-        </section>
+        <article class="info-card">
+            <div class="info-card-icon is-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="11" cy="11" r="6.25" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="m15.75 15.75 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="info-card-body">
+                <span class="info-card-label">Screening stages</span>
+                <p class="info-card-value">3 Core Checks</p>
+                <span class="info-card-meta">OCR · Image Analysis · Feature Extraction</span>
+            </div>
+        </article>
 
-        <section class="upload-workspace" aria-labelledby="upload-title">
+        <article class="info-card">
+            <div class="info-card-icon is-navy" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3.75 4.75 7v5.25c0 4.35 3.1 8.2 7.25 9.25 4.15-1.05 7.25-4.9 7.25-9.25V7L12 3.75Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="m9.25 12.25 1.85 1.85 3.75-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="info-card-body">
+                <span class="info-card-label">Possible outcomes</span>
+                <p class="info-card-value">3 Classifications</p>
+                <span class="info-card-meta">Genuine-looking · Suspicious · Inconclusive</span>
+            </div>
+        </article>
+    </section>
+
+    <!-- 3. Main Dashboard Grid: Quick Upload + Guidance -->
+    <div class="dashboard-grid">
+        <!-- Quick Upload Section -->
+        <section class="panel-card upload-workspace" id="quick-upload" aria-labelledby="upload-title">
             <div class="workspace-heading">
                 <div>
-                    <p class="workspace-kicker">New review</p>
-                    <h2 id="upload-title">Upload a marksheet</h2>
+                    <p class="workspace-kicker">Quick Upload</p>
+                    <h2 id="upload-title">Screen a marksheet</h2>
                 </div>
-                <span class="file-format-note">JPG · JPEG · PNG</span>
+                <span class="file-format-note">JPG · JPEG · PNG · Max 5 MB</span>
             </div>
 
-            <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data">
-                <label class="drop-area" id="drop-area" for="file">
+            <form id="upload-form" action="/predict" method="POST" enctype="multipart/form-data">
+                <label class="drop-area" id="drop-area" for="file" tabindex="0">
                     <input
                         class="visually-hidden"
                         type="file"
                         id="file"
                         name="file"
                         accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                        aria-label="Choose a JPG, JPEG, or PNG marksheet image"
+                        aria-label="Choose a JPG, JPEG, or PNG marksheet image up to 5 MB"
                         aria-describedby="file-guidance file-message"
                         required
                     >
-                    <svg class="upload-illustration" viewBox="0 0 88 76" fill="none" aria-hidden="true">
-                        <path d="M20 8.5h31l17 17v38a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4v-51a4 4 0 0 1 4-4Z" fill="#F5F8F8" stroke="#718B98" stroke-width="1.7" stroke-linejoin="round"/>
-                        <path d="M50 9v17h17" stroke="#718B98" stroke-width="1.7" stroke-linejoin="round"/>
-                        <path d="M32 46v-13m0 0-5 5m5-5 5 5m7-1h12m-12 6h12" stroke="#167C78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M27 56h24" stroke="#C7D3D5" stroke-width="1.7" stroke-linecap="round"/>
-                    </svg>
+                    <span class="upload-icon-badge" aria-hidden="true">
+                        <svg class="upload-illustration" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 15.5V4.75m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M4.75 14.5v2.75a2 2 0 0 0 2 2h10.5a2 2 0 0 0 2-2V14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
                     <span class="drop-title">Drag and drop your marksheet</span>
                     <span class="drop-help">or choose an image from your device</span>
                     <span class="browse-button">Browse files</span>
-                    <span class="file-types" id="file-guidance">JPG, JPEG or PNG · Clear images work best</span>
+                    <span class="upload-specs" id="file-guidance">
+                        <span class="spec-chip">Supported: JPG, JPEG, PNG</span>
+                        <span class="spec-chip">Max file size: 5 MB</span>
+                    </span>
                 </label>
 
-                <p class="file-message" id="file-message" role="status" aria-live="polite"></p>
+                <p class="file-message{% if error %} is-error{% endif %}" id="file-message" role="status" aria-live="polite">{{ error or "" }}</p>
 
                 <div class="preview-row" id="preview-row" hidden>
                     <img class="image-preview" id="image-preview" alt="Preview of the selected marksheet">
@@ -100,159 +141,323 @@
                 </div>
 
                 <button class="primary-button" id="submit-button" type="submit" disabled>
-                    Screen Document
-                    <span aria-hidden="true">→</span>
+                    <span class="button-spinner" aria-hidden="true"></span>
+                    <span class="button-label">Screen Document</span>
+                    <span class="button-arrow" aria-hidden="true">→</span>
                 </button>
             </form>
 
             <p class="workspace-footnote">
-                Files are submitted for preliminary screening. The result should
-                not be treated as an independent finding of fraud.
+                EduDoc provides AI-assisted document screening. Its predictions are not proof of authenticity or forgery. Final verification requires human review.
             </p>
         </section>
-    </main>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <span>EduDoc</span>
-            <span>Academic project · Preliminary screening aid</span>
+        <!-- Right Column: How EduDoc Works + Screening Process Overview -->
+        <div class="dashboard-side-stack">
+            <section class="panel-card" aria-labelledby="how-steps-title">
+                <div class="panel-header">
+                    <div>
+                        <p class="workspace-kicker">Workflow</p>
+                        <h2 id="how-steps-title">How EduDoc Works</h2>
+                    </div>
+                    <a class="panel-link" href="{{ url_for('how_it_works') }}">Details →</a>
+                </div>
+
+                <ol class="process-list" aria-label="How EduDoc works in 3 steps">
+                    <li>
+                        <span class="process-number">01</span>
+                        <span class="process-step">
+                            <span class="process-title">Upload your marksheet</span>
+                            <span class="process-desc">Select or drop a clear JPG, JPEG, or PNG image up to 5 MB.</span>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="process-number">02</span>
+                        <span class="process-step">
+                            <span class="process-title">Automated screening &amp; quality checks</span>
+                            <span class="process-desc">{% if model_version == 'stage3' %}EduDoc verifies OCR readability and sharpness, then scores 97 layout-agnostic forensic features.{% else %}EduDoc verifies OCR readability, sharpness, template range, and 40 regional features.{% endif %}</span>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="process-number">03</span>
+                        <span class="process-step">
+                            <span class="process-title">Review report &amp; verify</span>
+                            <span class="process-desc">Inspect the outcome, estimated manipulation probability, and human-review guidance.</span>
+                        </span>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="panel-card" aria-labelledby="overview-title">
+                <div class="panel-header">
+                    <div>
+                        <p class="workspace-kicker">Pipeline</p>
+                        <h2 id="overview-title">Screening Process Overview</h2>
+                    </div>
+                </div>
+
+                <div class="overview-list">
+                    <div class="overview-item">
+                        <span class="overview-badge is-teal">OCR &amp; Quality</span>
+                        <p>Checks text readability (min {% if model_version == 'stage3' %}40{% else %}70{% endif %}% OCR confidence) and image sharpness (min 5.0) before relying on model scores.</p>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-badge is-navy">Template Range</span>
+                        <p>{% if model_version == 'stage3' %}Stage 3 has no template-range (OOD) check yet, so unfamiliar layouts are scored, not rejected. Treat results as screening only.{% else %}Runs an out-of-distribution (OOD) distance check so unfamiliar layouts return <strong>Inconclusive</strong> instead of forced predictions.{% endif %}</p>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-badge is-neutral">Decision Support</span>
+                        <p>Outputs <strong>Genuine-looking</strong>, <strong>Suspicious</strong>, or <strong>Inconclusive</strong> as an aid for human reviewers.</p>
+                    </div>
+                </div>
+            </section>
         </div>
-    </footer>
+    </div>
 
-    <script>
-        const fileInput = document.getElementById("file");
-        const uploadForm = document.getElementById("upload-form");
-        const dropArea = document.getElementById("drop-area");
-        const previewRow = document.getElementById("preview-row");
-        const imagePreview = document.getElementById("image-preview");
-        const selectedFilename = document.getElementById("selected-filename");
-        const fileMessage = document.getElementById("file-message");
-        const removeFileButton = document.getElementById("remove-file");
-        const submitButton = document.getElementById("submit-button");
-        let previewUrl = null;
-        let validImageSelected = false;
+    <!-- 4. Recent Screening Activity (Real session records only) -->
+    <section class="panel-card activity-panel" aria-labelledby="activity-title">
+        <div class="panel-header">
+            <div>
+                <p class="workspace-kicker">Session Log</p>
+                <h2 id="activity-title">Recent Screening Activity</h2>
+            </div>
+            {% if recent_screenings %}
+                <a class="panel-link" href="{{ url_for('history') }}">View all ({{ recent_screenings|length }}) →</a>
+            {% endif %}
+        </div>
 
-        function clearPreview() {
-            validImageSelected = false;
-            submitButton.disabled = true;
-            previewRow.hidden = true;
-            imagePreview.onload = null;
-            imagePreview.onerror = null;
-            imagePreview.removeAttribute("src");
-            selectedFilename.textContent = "";
+        {% if recent_screenings %}
+            <div class="activity-table-wrap">
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Classification</th>
+                            <th>Est. Probability</th>
+                            <th>OCR / Sharpness</th>
+                            <th>Screened At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_screenings[:5] %}
+                            {% set st_lower = (item.status or "Inconclusive")|lower %}
+                            {% if st_lower == "genuine-looking" %}
+                                {% set pill_cls = "outcome-genuine" %}
+                            {% elif st_lower == "suspicious" %}
+                                {% set pill_cls = "outcome-suspicious" %}
+                            {% else %}
+                                {% set pill_cls = "outcome-inconclusive" %}
+                            {% endif %}
+                            <tr>
+                                <td class="cell-filename">{{ item.filename }}</td>
+                                <td><span class="status-pill {{ pill_cls }}">{{ item.status }}</span></td>
+                                <td class="cell-num">
+                                    {% if item.risk_score is not none %}
+                                        {{ "%.1f"|format(item.risk_score) }}%
+                                    {% else %}
+                                        Unavailable
+                                    {% endif %}
+                                </td>
+                                <td class="cell-num">
+                                    {% if item.ocr_confidence is not none and item.blur_score is not none %}
+                                        {{ "%.1f"|format(item.ocr_confidence) }}% · {{ "%.1f"|format(item.blur_score) }}
+                                    {% else %}
+                                        Unavailable
+                                    {% endif %}
+                                </td>
+                                <td class="cell-time">{{ item.timestamp }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-activity">
+                <span class="empty-activity-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M12 8v4.25l2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <p class="empty-activity-title">No screenings recorded in this session yet</p>
+                    <p class="empty-activity-copy">
+                        Actual screening results appear here automatically after you upload and screen a marksheet.
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
 
-            if (previewUrl) {
-                URL.revokeObjectURL(previewUrl);
-                previewUrl = null;
-            }
+{% block scripts %}
+<script>
+    const fileInput = document.getElementById("file");
+    const uploadForm = document.getElementById("upload-form");
+    const dropArea = document.getElementById("drop-area");
+    const previewRow = document.getElementById("preview-row");
+    const imagePreview = document.getElementById("image-preview");
+    const selectedFilename = document.getElementById("selected-filename");
+    const fileMessage = document.getElementById("file-message");
+    const removeFileButton = document.getElementById("remove-file");
+    const submitButton = document.getElementById("submit-button");
+    const submitButtonLabel = submitButton.querySelector(".button-label");
+    let previewUrl = null;
+    let validImageSelected = false;
+
+    function clearPreview() {
+        validImageSelected = false;
+        submitButton.disabled = true;
+        previewRow.hidden = true;
+        imagePreview.onload = null;
+        imagePreview.onerror = null;
+        imagePreview.removeAttribute("src");
+        selectedFilename.textContent = "";
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+    }
+
+    function clearSelection() {
+        fileInput.value = "";
+        clearPreview();
+    }
+
+    function showFileMessage(message, isError) {
+        fileMessage.textContent = message;
+        fileMessage.classList.toggle("is-error", isError);
+    }
+
+    function handleFile(file) {
+        clearPreview();
+        showFileMessage("", false);
+
+        if (!file) {
+            return;
         }
 
-        function clearSelection() {
-            fileInput.value = "";
-            clearPreview();
-        }
-
-        function showFileMessage(message, isError) {
-            fileMessage.textContent = message;
-            fileMessage.classList.toggle("is-error", isError);
-        }
-
-        function handleFile(file) {
-            clearPreview();
-            showFileMessage("", false);
-
-            if (!file) {
-                return;
-            }
-
-            const allowedExtensions = [".jpg", ".jpeg", ".png"];
-            const allowedTypes = ["image/jpeg", "image/png"];
-            const lowerCaseName = file.name.toLowerCase();
-            const hasAllowedExtension = allowedExtensions.some(function (extension) {
-                return lowerCaseName.endsWith(extension);
-            });
-            const hasAllowedType = !file.type || allowedTypes.includes(file.type);
-
-            if (!hasAllowedExtension || !hasAllowedType) {
-                clearSelection();
-                showFileMessage("That file type is not supported. Choose a JPG, JPEG or PNG image.", true);
-                return;
-            }
-
-            selectedFilename.textContent = file.name;
-            previewRow.hidden = false;
-            previewUrl = URL.createObjectURL(file);
-            const currentPreviewUrl = previewUrl;
-
-            imagePreview.onload = function () {
-                if (previewUrl !== currentPreviewUrl) {
-                    return;
-                }
-
-                validImageSelected = true;
-                submitButton.disabled = false;
-            };
-
-            imagePreview.onerror = function () {
-                if (previewUrl !== currentPreviewUrl) {
-                    return;
-                }
-
-                clearSelection();
-                showFileMessage("This image could not be opened. Please choose a valid JPG, JPEG or PNG image.", true);
-            };
-
-            imagePreview.src = currentPreviewUrl;
-        }
-
-        fileInput.addEventListener("change", function () {
-            handleFile(fileInput.files[0]);
+        const allowedExtensions = [".jpg", ".jpeg", ".png"];
+        const allowedTypes = ["image/jpeg", "image/png"];
+        const lowerCaseName = file.name.toLowerCase();
+        const hasAllowedExtension = allowedExtensions.some(function (extension) {
+            return lowerCaseName.endsWith(extension);
         });
+        const hasAllowedType = !file.type || allowedTypes.includes(file.type);
 
-        removeFileButton.addEventListener("click", function () {
+        if (!hasAllowedExtension || !hasAllowedType) {
             clearSelection();
-            showFileMessage("", false);
-            fileInput.focus();
-        });
+            showFileMessage("That file type is not supported. Choose a JPG, JPEG or PNG image.", true);
+            return;
+        }
 
-        uploadForm.addEventListener("submit", function (event) {
-            if (!validImageSelected || !fileInput.files.length) {
-                event.preventDefault();
-                showFileMessage("Choose a supported image and wait for its preview before screening.", true);
-            }
-        });
+        const maxFileSize = 5 * 1024 * 1024;
+        if (file.size === 0) {
+            clearSelection();
+            showFileMessage("The selected file is empty. Please choose a valid image.", true);
+            return;
+        }
 
-        ["dragenter", "dragover"].forEach(function (eventName) {
-            dropArea.addEventListener(eventName, function (event) {
-                event.preventDefault();
-                dropArea.classList.add("is-dragging");
-            });
-        });
+        if (file.size > maxFileSize) {
+            clearSelection();
+            showFileMessage("The selected file exceeds the 5 MB limit. Please choose a smaller image.", true);
+            return;
+        }
 
-        dropArea.addEventListener("dragleave", function (event) {
-            if (!event.relatedTarget || !dropArea.contains(event.relatedTarget)) {
-                dropArea.classList.remove("is-dragging");
-            }
-        });
+        selectedFilename.textContent = file.name;
+        previewRow.hidden = false;
+        previewUrl = URL.createObjectURL(file);
+        const currentPreviewUrl = previewUrl;
 
-        dropArea.addEventListener("drop", function (event) {
-            event.preventDefault();
-            dropArea.classList.remove("is-dragging");
-            const files = event.dataTransfer.files;
-            if (!files.length) {
+        imagePreview.onload = function () {
+            if (previewUrl !== currentPreviewUrl) {
                 return;
             }
 
-            try {
-                const transfer = new DataTransfer();
-                transfer.items.add(files[0]);
-                fileInput.files = transfer.files;
-                handleFile(fileInput.files[0]);
-            } catch {
-                clearSelection();
-                showFileMessage("This browser could not attach the dropped file. Please use Browse files instead.", true);
+            validImageSelected = true;
+            submitButton.disabled = false;
+        };
+
+        imagePreview.onerror = function () {
+            if (previewUrl !== currentPreviewUrl) {
+                return;
             }
+
+            clearSelection();
+            showFileMessage("This image could not be opened. Please choose a valid JPG, JPEG or PNG image.", true);
+        };
+
+        imagePreview.src = currentPreviewUrl;
+    }
+
+    fileInput.addEventListener("change", function () {
+        handleFile(fileInput.files[0]);
+    });
+
+    removeFileButton.addEventListener("click", function () {
+        clearSelection();
+        showFileMessage("", false);
+        fileInput.focus();
+    });
+
+    function setSubmittingState(isSubmitting) {
+        submitButton.classList.toggle("is-loading", isSubmitting);
+        submitButton.setAttribute("aria-busy", isSubmitting ? "true" : "false");
+        if (submitButtonLabel) {
+            submitButtonLabel.textContent = isSubmitting ? "Screening document..." : "Screen Document";
+        }
+        if (isSubmitting) {
+            submitButton.disabled = true;
+        } else {
+            submitButton.disabled = !validImageSelected || !fileInput.files.length;
+        }
+    }
+
+    uploadForm.addEventListener("submit", function (event) {
+        if (!validImageSelected || !fileInput.files.length) {
+            event.preventDefault();
+            showFileMessage("Choose a supported image and wait for its preview before screening.", true);
+            return;
+        }
+        setSubmittingState(true);
+    });
+
+    window.addEventListener("pageshow", function () {
+        setSubmittingState(false);
+    });
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+        dropArea.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            dropArea.classList.add("is-dragging");
         });
-    </script>
-</body>
-</html>
+    });
+
+    dropArea.addEventListener("dragleave", function (event) {
+        if (!event.relatedTarget || !dropArea.contains(event.relatedTarget)) {
+            dropArea.classList.remove("is-dragging");
+        }
+    });
+
+    dropArea.addEventListener("drop", function (event) {
+        event.preventDefault();
+        dropArea.classList.remove("is-dragging");
+        const files = event.dataTransfer.files;
+        if (!files.length) {
+            return;
+        }
+
+        try {
+            const transfer = new DataTransfer();
+            transfer.items.add(files[0]);
+            fileInput.files = transfer.files;
+            handleFile(fileInput.files[0]);
+        } catch {
+            clearSelection();
+            showFileMessage("This browser could not attach the dropped file. Please use Browse files instead.", true);
+        }
+    });
+</script>
+{% endblock %}

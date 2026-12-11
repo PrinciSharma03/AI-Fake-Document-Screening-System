@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142536">
+    <title>{% block title %}EduDoc | AI-Based Academic Document Screening System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-body">
+    {% set nav_active = active_nav|default('dashboard') %}
+    <div class="app-shell" id="app-shell">
+        <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Primary sidebar navigation">
+            <div class="sidebar-header">
+                <a class="sidebar-brand" href="{{ url_for('home') }}" aria-label="EduDoc — Trust Every Document. Verify Every Detail.">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M6.5 3.75h7l4 4v12.5H6.5a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M13.5 4v4h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-brand-text">
+                        <span class="sidebar-brand-name">EduDoc</span>
+                        <span class="sidebar-brand-sub">Document Screening</span>
+                    </span>
+                </a>
+                <button
+                    class="sidebar-collapse-btn"
+                    id="sidebar-collapse-btn"
+                    type="button"
+                    aria-label="Toggle sidebar width"
+                    aria-expanded="true"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="EduDoc menu">
+                <p class="sidebar-section-label">Workspace</p>
+
+                <a
+                    class="sidebar-link{% if nav_active == 'dashboard' %} is-active{% endif %}"
+                    href="{{ url_for('home') }}"
+                    {% if nav_active == 'dashboard' %}aria-current="page"{% endif %}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3.75" y="3.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+                        <rect x="13.25" y="3.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+                        <rect x="3.75" y="13.25" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+                        <rect x="13.25" y="13.25" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+                    </svg>
+                    <span class="sidebar-link-label">Dashboard</span>
+                </a>
+
+                <a
+                    class="sidebar-link{% if nav_active == 'new_screening' %} is-active{% endif %}"
+                    href="{{ url_for('home') }}#quick-upload"
+                    data-scroll-upload="true"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 15.5V4.75m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M4.75 14.5v2.75a2 2 0 0 0 2 2h10.5a2 2 0 0 0 2-2V14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="sidebar-link-label">New Screening</span>
+                </a>
+
+                <a
+                    class="sidebar-link{% if nav_active == 'history' %} is-active{% endif %}"
+                    href="{{ url_for('history') }}"
+                    {% if nav_active == 'history' %}aria-current="page"{% endif %}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M12 7.75V12l2.75 1.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="sidebar-link-label">Screening History</span>
+                </a>
+
+                <p class="sidebar-section-label">Resources</p>
+
+                <a
+                    class="sidebar-link{% if nav_active == 'how_it_works' %} is-active{% endif %}"
+                    href="{{ url_for('how_it_works') }}"
+                    {% if nav_active == 'how_it_works' %}aria-current="page"{% endif %}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M9.5 9.25a2.5 2.5 0 0 1 4.9.7c0 1.6-2.4 2.1-2.4 3.55" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        <circle cx="12" cy="17.25" r="0.9" fill="currentColor"/>
+                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.7"/>
+                    </svg>
+                    <span class="sidebar-link-label">How It Works</span>
+                </a>
+
+                <a
+                    class="sidebar-link{% if nav_active == 'about' %} is-active{% endif %}"
+                    href="{{ url_for('about') }}"
+                    {% if nav_active == 'about' %}aria-current="page"{% endif %}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M12 11.25v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="12" cy="8.25" r="0.9" fill="currentColor"/>
+                    </svg>
+                    <span class="sidebar-link-label">About EduDoc</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p class="sidebar-tagline">Trust Every Document.<br>Verify Every Detail.</p>
+                <span class="sidebar-version">Academic Screening Prototype</span>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button
+                        class="mobile-menu-btn"
+                        id="mobile-menu-btn"
+                        type="button"
+                        aria-label="Open navigation menu"
+                        aria-controls="app-sidebar"
+                        aria-expanded="false"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <div class="topbar-title-group">
+                        <span class="topbar-kicker">EduDoc · AI-Assisted Academic Screening</span>
+                        <span class="topbar-page-name">{% block page_label %}Dashboard{% endblock %}</span>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="topbar-pill">
+                        <span class="topbar-dot" aria-hidden="true"></span>
+                        Marksheet Screening Ready
+                    </span>
+                    <a class="topbar-cta" href="{{ url_for('home') }}#quick-upload" data-scroll-upload="true">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>New Screening</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="site-footer">
+                <div class="footer-inner">
+                    <span>EduDoc · Trust Every Document. Verify Every Detail.</span>
+                    <span>Academic project · Preliminary screening aid</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const shell = document.getElementById("app-shell");
+            const sidebar = document.getElementById("app-sidebar");
+            const collapseBtn = document.getElementById("sidebar-collapse-btn");
+            const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+            const backdrop = document.getElementById("sidebar-backdrop");
+            const storageKey = "edudoc_sidebar_collapsed";
+
+            try {
+                if (window.innerWidth > 960 && localStorage.getItem(storageKey) === "1") {
+                    shell.classList.add("is-collapsed");
+                    if (collapseBtn) {
+                        collapseBtn.setAttribute("aria-expanded", "false");
+                    }
+                }
+            } catch {
+                // Ignore storage errors in restricted environments.
+            }
+
+            if (collapseBtn) {
+                collapseBtn.addEventListener("click", function () {
+                    const collapsed = shell.classList.toggle("is-collapsed");
+                    collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+                    try {
+                        localStorage.setItem(storageKey, collapsed ? "1" : "0");
+                    } catch {
+                        // Ignore storage errors.
+                    }
+                });
+            }
+
+            function closeMobileNav() {
+                shell.classList.remove("is-mobile-open");
+                if (backdrop) {
+                    backdrop.hidden = true;
+                }
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.setAttribute("aria-expanded", "false");
+                }
+            }
+
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener("click", function () {
+                    const open = shell.classList.toggle("is-mobile-open");
+                    if (backdrop) {
+                        backdrop.hidden = !open;
+                    }
+                    mobileMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener("click", closeMobileNav);
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && shell.classList.contains("is-mobile-open")) {
+                    closeMobileNav();
+                }
+            });
+
+            document.querySelectorAll('[data-scroll-upload="true"]').forEach(function (link) {
+                link.addEventListener("click", function (event) {
+                    const uploadTarget = document.getElementById("quick-upload");
+                    if (uploadTarget) {
+                        event.preventDefault();
+                        closeMobileNav();
+                        uploadTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+                        const dropArea = document.getElementById("drop-area");
+                        if (dropArea) {
+                            dropArea.focus({ preventScroll: true });
+                        }
+                    }
+                });
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

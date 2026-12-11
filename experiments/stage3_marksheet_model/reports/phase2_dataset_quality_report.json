@@ -1,0 +1,95 @@
+{
+  "total_images": 2600,
+  "total_groups": 1300,
+  "genuine_count": 1300,
+  "manipulated_count": 1300,
+  "corrupt_images": 0,
+  "exact_sha256_duplicates": 0,
+  "cross_group_tight_perceptual_matches_review_count": 12832,
+  "source_breakdown": {
+    "e3_v1_synthetic": {
+      "0": 100,
+      "1": 100
+    },
+    "stage3_synthetic_indian_marksheets": {
+      "0": 1200,
+      "1": 1200
+    }
+  },
+  "document_type_breakdown": {
+    "class10_board": {
+      "0": 303,
+      "1": 303
+    },
+    "class12_board": {
+      "0": 298,
+      "1": 298
+    },
+    "college_result": {
+      "0": 296,
+      "1": 296
+    },
+    "university_semester": {
+      "0": 403,
+      "1": 403
+    }
+  },
+  "manipulation_type_counts": {
+    "none": 1300,
+    "retype_patch": 200,
+    "copy_move_patch": 200,
+    "resample_jpeg_patch": 200,
+    "erase_and_overwrite": 200,
+    "brightness_contrast_splice": 200,
+    "local_sharpen_or_blur_tamper": 200,
+    "e3v1_paste": 30,
+    "e3v1_retype": 30,
+    "e3v1_resample": 40
+  },
+  "split_counts": {
+    "test": {
+      "0": 195,
+      "1": 195
+    },
+    "train": {
+      "0": 910,
+      "1": 910
+    },
+    "validation": {
+      "0": 195,
+      "1": 195
+    }
+  },
+  "eval_cohort_counts": {
+    "e3v1_train": {
+      "0": 60,
+      "1": 60
+    },
+    "e3v1_unseen_resample": {
+      "0": 40,
+      "1": 40
+    },
+    "familiar_test": {
+      "0": 35,
+      "1": 35
+    },
+    "familiar_train": {
+      "0": 850,
+      "1": 850
+    },
+    "familiar_val": {
+      "0": 65,
+      "1": 65
+    },
+    "unseen_test_template": {
+      "0": 120,
+      "1": 120
+    },
+    "unseen_val_template": {
+      "0": 130,
+      "1": 130
+    }
+  },
+  "validation_errors": [],
+  "passed": true
+}

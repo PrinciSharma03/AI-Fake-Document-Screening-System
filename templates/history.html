@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% set active_nav = "history" %}
+
+{% block title %}Screening History | EduDoc{% endblock %}
+{% block page_label %}Screening History{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <section class="page-intro-card">
+        <div>
+            <p class="eyebrow">Session Activity Log</p>
+            <h1>Screening History</h1>
+            <p class="page-intro-copy">
+                Actual document screenings performed during the current server session. No synthetic or placeholder records are shown.
+            </p>
+        </div>
+        <div class="page-intro-actions">
+            {% if recent_screenings %}
+                <form action="{{ url_for('clear_history') }}" method="POST">
+                    <button class="secondary-button" type="submit">Clear Session History</button>
+                </form>
+            {% endif %}
+            <a class="primary-button inline-cta" href="{{ url_for('home') }}#quick-upload">Screen a Document</a>
+        </div>
+    </section>
+
+    <section class="panel-card" aria-labelledby="history-table-title">
+        <div class="panel-header">
+            <div>
+                <p class="workspace-kicker">Records</p>
+                <h2 id="history-table-title">Completed screenings ({{ recent_screenings|length }})</h2>
+            </div>
+        </div>
+
+        {% if recent_screenings %}
+            <div class="activity-table-wrap">
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Classification</th>
+                            <th>Est. Probability</th>
+                            <th>OCR Confidence</th>
+                            <th>Sharpness</th>
+                            <th>Template Check</th>
+                            <th>Screened At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_screenings %}
+                            {% set st_lower = (item.status or "Inconclusive")|lower %}
+                            {% if st_lower == "genuine-looking" %}
+                                {% set pill_cls = "outcome-genuine" %}
+                            {% elif st_lower == "suspicious" %}
+                                {% set pill_cls = "outcome-suspicious" %}
+                            {% else %}
+                                {% set pill_cls = "outcome-inconclusive" %}
+                            {% endif %}
+                            <tr>
+                                <td class="cell-filename">{{ item.filename }}</td>
+                                <td><span class="status-pill {{ pill_cls }}">{{ item.status }}</span></td>
+                                <td class="cell-num">
+                                    {% if item.risk_score is not none %}
+                                        {{ "%.1f"|format(item.risk_score) }}%
+                                    {% else %}
+                                        Unavailable
+                                    {% endif %}
+                                </td>
+                                <td class="cell-num">
+                                    {% if item.ocr_confidence is not none %}
+                                        {{ "%.1f"|format(item.ocr_confidence) }}%
+                                    {% else %}
+                                        Unavailable
+                                    {% endif %}
+                                </td>
+                                <td class="cell-num">
+                                    {% if item.blur_score is not none %}
+                                        {{ "%.1f"|format(item.blur_score) }}
+                                    {% else %}
+                                        Unavailable
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.ood_triggered is sameas true %}
+                                        <span class="quality-badge is-poor">Out of range</span>
+                                    {% elif item.ood_triggered is sameas false %}
+                                        <span class="quality-badge is-good">Supported</span>
+                                    {% else %}
+                                        <span class="quality-badge is-unavailable">Unavailable</span>
+                                    {% endif %}
+                                </td>
+                                <td class="cell-time">{{ item.timestamp }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-activity">
+                <span class="empty-activity-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M12 8v4.25l2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <p class="empty-activity-title">No screenings recorded yet</p>
+                    <p class="empty-activity-copy">
+                        Upload and screen a marksheet from the Dashboard to see verified session screening records here.
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
